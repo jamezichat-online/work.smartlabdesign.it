@@ -222,5 +222,61 @@
     "imagePosition": "50% 30%",
     "number": "16",
     "modalImage": "./card-images/auxdash.webp"
+  },
+  {
+    "id": "auxcatania",
+    "name": "AUXCORE",
+    "subtitle": "ASP Catania",
+    "category": "dashboard",
+    "host": "live.smartlabdesign.it",
+    "path": "/auxcore-catania/",
+    "color": "#9fc2e8",
+    "surface": "#1b2740",
+    "image": "./card-images/auxcatania.webp",
+    "imagePosition": "50% 50%",
+    "number": "17",
+    "modalImage": "./card-images/auxcatania.webp"
+  },
+  {
+    "id": "auxpoliclinico",
+    "name": "AUXCORE",
+    "subtitle": "AOU Policlinico CT",
+    "category": "dashboard",
+    "host": "live.smartlabdesign.it",
+    "path": "/auxcore-policlinico-catania/",
+    "color": "#c4b2ee",
+    "surface": "#241b40",
+    "image": "./card-images/auxpoliclinico.webp",
+    "imagePosition": "50% 50%",
+    "number": "18",
+    "modalImage": "./card-images/auxpoliclinico.webp"
+  },
+  {
+    "id": "abbanoa",
+    "name": "Abbanoa",
+    "subtitle": "Control Hub",
+    "category": "dashboard",
+    "host": "live.smartlabdesign.it",
+    "path": "/abbanoa-control-hub/",
+    "color": "#4cbcee",
+    "surface": "#06304f",
+    "image": "./card-images/abbanoa.webp",
+    "imagePosition": "50% 50%",
+    "number": "19",
+    "modalImage": "./card-images/abbanoa.webp"
+  },
+  {
+    "id": "bilogi",
+    "name": "BI-LogiControl",
+    "subtitle": "Banca d’Italia · Lotto 2",
+    "category": "dashboard",
+    "host": "live.smartlabdesign.it",
+    "path": "/bi-logicontrol-lotto2/",
+    "color": "#b99ad6",
+    "surface": "#2b1a3a",
+    "image": "./card-images/bilogi.webp",
+    "imagePosition": "50% 50%",
+    "number": "20",
+    "modalImage": "./card-images/bilogi.webp"
   }
 ]

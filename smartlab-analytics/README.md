@@ -26,7 +26,8 @@ Non serve spostare i siti, modificare il dominio o creare utenti per i visitator
 
 ## Siti predisposti
 
-Il catalogo comprende ora 16 progetti, inclusi AUXDASH ASL Roma 1 su
+Il catalogo comprende ora 20 progetti (tra cui AUXCORE Catania e Policlinico, Abbanoa e
+BI-LogiControl), inclusi AUXDASH ASL Roma 1 su
 `live.smartlabdesign.it/auxdash-aslroma1/` e CdP Control HUB su
 `live.smartlabdesign.it/cdp-control-hub/`, con il tracker attivo. Sono inclusi anche VoidSignal, Creative
 development (Type Lab e Hidden Stories) e POMATA, pubblicati nel portfolio. Il

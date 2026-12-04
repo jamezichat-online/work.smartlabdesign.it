@@ -29,6 +29,10 @@ async function login(env) {
 test('registrazione del sito con controllo origin e percorsi', () => {
   assert.equal(matchSite('https://live.smartlabdesign.it', '/auxcore/').id, 'auxcore');
   assert.equal(matchSite('https://live.smartlabdesign.it', '/auxdash-aslroma1/').id, 'auxdash');
+  assert.equal(matchSite('https://live.smartlabdesign.it', '/auxcore-catania/').id, 'auxcatania');
+  assert.equal(matchSite('https://live.smartlabdesign.it', '/auxcore-policlinico-catania/').id, 'auxpoliclinico');
+  assert.equal(matchSite('https://live.smartlabdesign.it', '/abbanoa-control-hub/').id, 'abbanoa');
+  assert.equal(matchSite('https://live.smartlabdesign.it', '/bi-logicontrol-lotto2/').id, 'bilogi');
   assert.equal(matchSite('https://sites.smartlabdesign.it', '/giggiooo-burger-v2/').id, 'burger');
   assert.equal(matchSite('https://sites.smartlabdesign.it', '/').id, 'portfolio');
   for (const path of ['/auxcoreevil/', '/auxcore/../secret', '/auxcore/?email=x', '/auxcore/#x', '/auxcore/%2e%2e/x']) assert.equal(matchSite('https://live.smartlabdesign.it', path), null);
