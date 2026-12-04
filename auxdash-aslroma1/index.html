@@ -85,7 +85,24 @@
     .chatbot-messages{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:#f8fafc}.chat-message{display:flex;gap:8px}.chat-message.user{align-self:flex-end;flex-direction:row-reverse}.message-avatar{width:32px;height:32px;background:linear-gradient(135deg,#6db7dd,#c35a8b)}.message-bubble{max-width:240px;padding:12px 16px;border-radius:16px;background:white;font-size:14px;line-height:1.5;white-space:pre-line}.chat-message.bot .message-bubble{border-bottom-left-radius:4px}.chat-message.user .message-bubble{background:linear-gradient(135deg,#6db7dd,#c35a8b);color:white;border-bottom-right-radius:4px}
     .chatbot-input-area{padding:16px;display:flex;gap:8px;border-top:1px solid #e2e8f0}.chatbot-input{flex:1;min-width:0;padding:12px 16px;border:2px solid #e2e8f0;border-radius:24px;font-size:14px}.chatbot-send{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:linear-gradient(135deg,#6db7dd,#c35a8b);color:white}
     .typing-dot{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:#94a3b8;animation:bounce 1s infinite}.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
-    @media(max-width:1100px){.card{width:18%;min-width:150px}.card-title{font-size:20px}}
+    .site-header,.hero-subtitle,.glass-button{line-height:1.5}
+    @media(min-width:769px){
+      .hero-section{padding-inline:12px}
+      .hero-title{font-size:clamp(36px,6.65vw,64px)}
+      .carousel-scene{padding-inline:18px}
+      .carousel-scene .card{width:min(200px,calc((100vw - 106px) / 4.25));zoom:.85;transform:scale(1)}
+      .carousel-scene .card.active{transform:scale(1.17647)}
+    }
+    @media(min-width:769px) and (hover:hover){
+      .carousel-scene .card:not(.active):hover{transform:translateY(-8px) scale(1.05882)}
+    }
+    @media(min-width:769px) and (max-width:920px){
+      .site-header{padding-inline:24px}
+      .site-header .nav-menu,.site-header .cta-buttons{gap:7px}
+      .site-header .nav-btn,.site-header .btn-login,.site-header .btn-register{padding-inline:11px}
+      .card-inner{padding-inline:16px}
+      .glass-button{padding-inline:24px}
+    }
     @media(max-width:768px){header{padding:16px 24px}.nav-menu,header>.cta-buttons{display:none}.hamburger-menu{display:flex}.hero-section{padding:120px 24px 20px}.hero-subtitle{font-size:18px}.carousel-container{padding:20px 0 40px}.carousel-scene{height:auto;flex-direction:column;gap:20px}.card{width:min(260px,calc(100vw - 56px));height:480px;transform:scale(1);border-radius:32px}.card.active{transform:scale(1.08)}.card.inactive{transform:scale(.94);opacity:.68}.card-inner{border-radius:32px}.chatbot-window{width:calc(100vw - 32px);right:-8px;height:min(500px,75dvh)}.chatbot-toggle{width:56px;height:56px}.performance-modal-header{padding:20px 24px;flex-direction:column;gap:16px}.performance-modal-header h2{font-size:22px}.performance-modal-body{padding:20px}}
     @media(prefers-reduced-motion:reduce){.glow{animation:none}*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.hero-title .word,.hero-subtitle,.scroll-indicator{opacity:1;transform:none}}
     .details-dialog{max-width:1120px}
