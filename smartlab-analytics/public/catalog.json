@@ -208,5 +208,19 @@
     "imagePosition": "60% 50%",
     "number": "15",
     "modalImage": "https://sites.smartlabdesign.it/pomata/assets/pomata-campaign.webp"
+  },
+  {
+    "id": "auxdash",
+    "name": "AUXDASH",
+    "subtitle": "ASL Roma 1",
+    "category": "dashboard",
+    "host": "live.smartlabdesign.it",
+    "path": "/auxdash-aslroma1/",
+    "color": "#f472b6",
+    "surface": "#172554",
+    "image": "./card-images/auxdash.webp",
+    "imagePosition": "50% 30%",
+    "number": "16",
+    "modalImage": "./card-images/auxdash.webp"
   }
 ]
