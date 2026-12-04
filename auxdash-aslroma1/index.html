@@ -117,6 +117,16 @@
     .detail-rings{display:flex;gap:12px;margin:12px 0}
     .detail-ring{width:44px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--series) var(--value),#e2e8f0 0);position:relative}
     .detail-ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#f8fafc}
+    .overview-sites{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+    .site-charts{display:grid;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0}
+    .site-chart{margin:0;font-size:13px;color:#334155}
+    .site-chart figcaption{font-size:14px;font-weight:700;color:#1e293b;margin-bottom:6px}
+    .site-chart-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+    .site-coverage{display:flex;align-items:center;gap:12px}
+    .site-coverage .detail-ring{flex:none}
+    .site-chart .detail-meter{height:10px}
+    .site-chart .detail-meter.stacked{display:flex}
+    .site-chart .pending{background:#c35a8b}
     .detail-trend{display:block;width:100%;height:64px;margin:8px 0}
     .detail-trend-labels{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#475569}
     .detail-flow{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
@@ -454,15 +464,43 @@
     function coverage(rows) {
       return sum(rows,'covered') / sum(rows,'shifts') * 100;
     }
+    function siteCharts(rows, coveredPercent) {
+      const planned = sum(rows,'planned');
+      const worked = sum(rows,'worked');
+      const pending = rows.filter(row=>row.issue<3).length;
+      const closed = rows.length - pending;
+      return `<div class="site-charts">
+        <figure class="site-chart">
+          <figcaption>Ore del periodo</figcaption>
+          <div class="site-chart-row"><span>Programmate</span><strong>${number(planned)} h</strong></div>
+          <div class="detail-meter previous" aria-hidden="true"><span style="width:100%"></span></div>
+          <div class="site-chart-row"><span>Erogate</span><strong>${number(worked)} h</strong></div>
+          <div class="detail-meter" aria-hidden="true"><span style="width:${worked/planned*100}%"></span></div>
+        </figure>
+        <figure class="site-chart">
+          <figcaption>Copertura turni</figcaption>
+          <div class="site-coverage">
+            <span class="detail-ring" aria-hidden="true" style="--series:#6db7dd;--value:${coveredPercent}%"></span>
+            <div><strong>${number(coveredPercent)}%</strong><br>${number(sum(rows,'covered'))} su ${number(sum(rows,'shifts'))} turni coperti</div>
+          </div>
+        </figure>
+        <figure class="site-chart">
+          <figcaption>Segnalazioni</figcaption>
+          <div class="site-chart-row"><span>Pendenti <strong>${pending}</strong></span><span>Chiuse <strong>${closed}</strong></span></div>
+          <div class="detail-meter stacked" aria-hidden="true"><span class="pending" style="width:${pending/rows.length*100}%"></span><span style="width:${closed/rows.length*100}%"></span></div>
+        </figure>
+      </div>`;
+    }
     function overview(rows) {
       const groups = detailSites.map(site => [site,rows.filter(row=>row.site===site)]).filter(([,items])=>items.length);
       return `<h3>Monte ore minimo contrattuale annuo</h3><div class="detail-grid">
         ${tile('Totale','162.630 ore')}${tile('Infermieristica','113.700 ore')}${tile('OSS','31.410 ore')}${tile('Educatori','8.760 ore')}${tile('TERP','8.760 ore')}</div>
-        <h3>Stato del servizio per sede</h3><div class="detail-grid">${groups.map(([site,items])=>`
-        <article class="detail-tile"><h4>${site.name}</h4>${coverage(items)>=98?badge('Servizio coperto','ok'):badge('Copertura da monitorare','warn')}
+        <h3>Stato del servizio per sede</h3><div class="detail-grid overview-sites">${groups.map(([site,items])=>{
+        const coveredPercent=coverage(items);
+        return `<article class="detail-tile"><h4>${site.name}</h4>${coveredPercent>=98?badge('Servizio coperto','ok'):badge('Copertura da monitorare','warn')}
         <p><strong>Servizi attivi.</strong> ${siteServices[site.id].join('')}</p><p><strong>Figure.</strong> ${items.map(row=>detailRoles[row.role]).join(', ')}</p>
-        <p><strong>Ore erogate / programmate.</strong> ${number(sum(items,'worked'))} / ${number(sum(items,'planned'))}</p>
-        <p><strong>Copertura turni.</strong> ${number(coverage(items))}%</p><p><strong>Segnalazioni aperte.</strong> ${items.filter(row=>row.issue<3).length}</p></article>`).join('')}</div>`;
+        ${siteCharts(items,coveredPercent)}</article>`;
+      }).join('')}</div>`;
     }
 
     function hasGap(row,day) { return (row.seed + day + detailShift * 2) % 9 === 0; }
