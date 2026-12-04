@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="it">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUXDASH - Monitoraggio Efficiente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scrollbar-gutter:stable}
+    html:has(.modal-overlay.open),body:has(.modal-overlay.open){overflow:hidden;overscroll-behavior:none}
+    body{margin:0;min-width:0;font-family:"Inter",sans-serif;background:linear-gradient(180deg,#fff 0%,#fff 20%,#eff6ff 60%,#dbeafe 100%);color:#1e293b;overflow-x:hidden;background-attachment:fixed}
+    button,input,textarea{font-family:"Inter",sans-serif}
+    button{cursor:pointer}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid #1e3a8a;outline-offset:3px}
+    .glow-container{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+    .glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;animation:float 9s ease-in-out infinite alternate}
+    .glow-1{width:400px;height:400px;top:10%;left:15%;background:radial-gradient(circle,#ec4899b8,transparent 70%)}
+    .glow-2{width:500px;height:500px;top:50%;right:10%;background:radial-gradient(circle,#60a5faf9,transparent 70%);animation-delay:-3.6s}
+    .glow-3{width:350px;height:350px;bottom:15%;left:25%;background:radial-gradient(circle,#f472b6a1,transparent 70%);animation-delay:-1.8s}
+    .glow-4{width:450px;height:450px;top:30%;right:30%;background:radial-gradient(circle,#7dd3fcdc,transparent 70%);animation-delay:-5.4s}
+    .glow-5{width:900px;height:300px;top:-120px;left:50%;transform:translateX(-50%);filter:blur(60px);opacity:.96;background:radial-gradient(ellipse,#ec4899e2,#f472b6b1 40%,transparent 70%);animation:float-top 9s -2.2s ease-in-out infinite alternate}
+    @keyframes float-top{to{transform:translate3d(calc(-50% + 100px),36px,0) scale(1.1)}}
+    @keyframes float{to{transform:translate(45px,-55px) scale(1.12)}}
+    .main-container{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column}
+    header{position:fixed;top:0;left:0;width:100%;z-index:100;padding:20px 40px;display:flex;align-items:center;justify-content:space-between;background:#ffffff1a;backdrop-filter:blur(12px)}
+    .logo-section{display:flex;align-items:center;gap:12px}.logo-icon{font-size:32px;color:#1e3a8a}.logo-main{font-size:24px;font-weight:800;color:#1e3a8a;letter-spacing:.5px}
+    .nav-menu,.cta-buttons{display:flex;align-items:center;gap:12px}
+    .nav-btn{padding:8px 16px;background:white;border:2px solid transparent;border-radius:50px;color:#1e293b;font-size:13px;font-weight:600;text-decoration:none;transition:transform .22s ease-out}
+    .nav-btn:hover,.btn-login:hover,.btn-register:hover{transform:translateY(-2px)}
+    .btn-login,.btn-register{padding:8px 18px;border-radius:50px;font-size:13px;font-weight:700;transition:transform .22s ease-out}
+    .btn-login{background:white;border:2px solid #dc2626;color:#dc2626}.btn-register{background:#1e3a8a;border:2px solid #1e3a8a;color:white;box-shadow:0 4px 12px #1e3a8a4d}
+    .hero-section{text-align:center;padding:140px 24px 20px}
+    .hero-title{margin:0 0 16px;color:#000;font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.1;letter-spacing:-1px;text-shadow:0 2px 4px #fff,0 4px 8px #fffe,0 8px 16px #fff8}
+    .hero-title .word{display:inline-block;opacity:0;transform:translateY(-20px);animation:fadeDown .65s cubic-bezier(.2,.7,.25,1) forwards}
+    .hero-title .word:nth-child(1){animation-delay:.08s}.hero-title .word:nth-child(2){animation-delay:.18s}.hero-title .word:nth-child(3){animation-delay:.28s}
+    @keyframes fadeDown{to{opacity:1;transform:translateY(0)}}.hero-subtitle{margin:0 0 20px;font-size:28px;font-weight:300;color:#dc2626;opacity:0;animation:fadeDown .6s .4s ease-out forwards}
+    .scroll-indicator{margin-top:32px;text-align:center;opacity:0;animation:fadeDown .5s .55s ease-out forwards}.scroll-arrow{font-size:32px;color:#000;display:inline-block;animation:bounce 2s 1.05s 3}
+    @keyframes bounce{40%{transform:translateY(-12px)}60%{transform:translateY(-6px)}}
+    .site-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px;align-items:start;width:min(760px,calc(100% - 48px));margin:12px auto 0;padding:20px 24px;border:1px solid #fff9;border-radius:20px;background:#ffffffb8;box-shadow:0 10px 30px #1e3a8a14}
+    .site-picker label,.site-service-label{display:block;margin:0 0 8px;color:#1e3a8a;font-size:13px;font-weight:700}
+    .site-picker select{width:100%;min-height:44px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#1e293b;font:600 14px "Inter",sans-serif}
+    .site-picker select:focus-visible{outline:3px solid #1e3a8a;outline-offset:3px}
+    .site-service p:last-child{margin:0;color:#334155;font-size:14px;line-height:1.55}
+    @media(max-width:640px){.site-picker{grid-template-columns:1fr;gap:14px;padding:16px}.site-picker select{font-size:16px}}
+    
+    .carousel-container{padding:10px 0 60px;display:flex;justify-content:center}
+    .carousel-scene{width:100%;max-width:1200px;min-height:450px;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 24px}
+    .card{width:200px;height:400px;flex-shrink:0;border-radius:16px;background:linear-gradient(180deg,#6db7dd,#c35a8b);box-shadow:0 20px 60px #0004,0 10px 30px #0003,inset 0 1px #fff6;transform:scale(.85);transition:transform .35s cubic-bezier(.2,.7,.25,1),opacity .3s ease-out;cursor:pointer}
+    .card.active{transform:scale(1);z-index:10}@media (hover:hover){.card:not(.active):hover{transform:translateY(-8px) scale(.9)}}
+    .card-inner{height:100%;padding:40px 24px 32px;border-radius:inherit;overflow:hidden}.card-content{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+    .card-title{margin:0;color:white;font-size:24px;font-weight:400;line-height:1.1;text-align:center;text-shadow:0 2px 8px #0003}
+    .card-icon{flex:1;display:flex;align-items:center;justify-content:center;font-size:100px;color:transparent;-webkit-text-stroke:1.53px white;filter:drop-shadow(0 2px 8px #0002)}
+    .glass-button{padding:14px 32px;background:#ffffff40;border:1px solid #ffffff4d;border-radius:12px;color:white;font-size:15px;font-weight:700;box-shadow:0 4px 16px #0002;transition:transform .22s ease-out;backdrop-filter:blur(14px)}
+    .glass-button:hover{background:#ffffff59;transform:translateY(-2px)}
+    footer{margin-top:auto;padding:40px 24px;text-align:center}.footer-text{font-size:13px;color:#475569;font-weight:500}
+    .hamburger-menu{display:none;flex-direction:column;gap:5px;padding:8px;background:transparent;border:0;z-index:101}.hamburger-line{width:25px;height:3px;background:#1e3a8a;border-radius:3px;transition:transform .22s ease-out}
+    .hamburger-menu.open .hamburger-line:first-child{transform:rotate(45deg) translate(6px,6px)}.hamburger-menu.open .hamburger-line:nth-child(2){opacity:0}.hamburger-menu.open .hamburger-line:last-child{transform:rotate(-45deg) translate(6px,-6px)}
+    .mobile-menu-overlay{display:none;position:fixed;inset:0;background:#0008;z-index:98;backdrop-filter:blur(4px)}.mobile-menu-overlay.open{display:block}
+    .mobile-nav{position:fixed;top:0;right:0;transform:translateX(110%);width:min(320px,85vw);height:100dvh;padding:90px 28px 32px;background:linear-gradient(#fffffff9,#eff6fff9);z-index:99;display:flex;flex-direction:column;gap:8px;box-shadow:-8px 0 40px #0002;transition:transform .3s cubic-bezier(.2,.7,.25,1);backdrop-filter:blur(20px)}
+    .mobile-nav.open{transform:translateX(0)}.mobile-nav .nav-btn{width:100%;padding:16px 20px;border-radius:16px;background:#ffffffa0;font-size:15px}.mobile-nav .cta-buttons{display:flex;flex-direction:column;margin-top:24px;padding-top:24px;border-top:1px solid #1e3a8a20}.mobile-nav .cta-buttons button{width:100%;padding:14px 24px;border-radius:16px}
+    .modal-overlay{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:16px;background:#0008;backdrop-filter:blur(4px)}.modal-overlay.open{display:flex}
+    .modal-content{width:90%;max-width:400px;max-height:90dvh;overflow:auto;padding:40px;background:white;border-radius:20px;box-shadow:0 20px 60px #0004;animation:modalIn .28s cubic-bezier(.2,.7,.25,1)}
+    .modal-overlay:focus,.chatbot-window:focus{outline:none}
+    .modal-content,.performance-modal-body,.chatbot-messages{overscroll-behavior:contain}
+    .performance-modal-body{min-height:0}
+    @keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(-12px)}to{opacity:1;transform:none}}
+    .modal-content h2{margin:0 0 8px;font-size:24px;color:#1e293b}.modal-content p{font-size:14px;color:#64748b;line-height:1.7}
+    .modal-buttons{display:flex;gap:12px;margin-top:24px}.modal-btn{flex:1;padding:12px 24px;border:0;border-radius:12px;font-size:14px;font-weight:600}.modal-btn.primary{background:linear-gradient(135deg,#6db7dd,#c35a8b);color:#fff}.modal-btn.secondary{background:#f1f5f9;color:#475569}
+    .dashboard-info-content{max-width:520px;text-align:center;position:relative}.dashboard-info-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:24px}.dashboard-info-logo .logo-text{font-size:28px;font-weight:800;color:#1e3a8a}.dashboard-info-description{text-align:left;color:#475569!important;font-size:15px!important}.dashboard-info-tagline{font-style:italic}
+    .performance-modal-content{max-width:900px;width:95%;max-height:90dvh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+    .performance-modal-header{padding:24px 32px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#6db7dd,#c35a8b);color:white}.performance-header-content{display:flex;align-items:center;gap:16px}.performance-modal-header h2{margin:0;color:white;font-size:28px}
+    .performance-close,.chatbot-close{border:0;background:#ffffff33;color:white;border-radius:50%;width:40px;height:40px;font-size:28px}
+    .performance-modal-body{overflow-y:auto;padding:32px}
+    
+    .chatbot-container{position:fixed;bottom:24px;right:24px;z-index:1000}.chatbot-toggle{width:64px;height:64px;border:0;border-radius:50%;background:linear-gradient(135deg,#6db7dd,#c35a8b);box-shadow:0 8px 24px #c35a8b66;color:white;font-size:28px}.chatbot-toggle:hover{transform:scale(1.1)}
+    .chatbot-window{position:absolute;right:0;bottom:80px;width:380px;height:520px;display:none;flex-direction:column;overflow:hidden;border-radius:20px;background:white;box-shadow:0 20px 60px #0003}.chatbot-window.open{display:flex;animation:modalIn .3s}
+    .chatbot-header{padding:20px;background:linear-gradient(135deg,#6db7dd,#c35a8b);color:white;display:flex;align-items:center;justify-content:space-between}.chatbot-header-content{display:flex;align-items:center;gap:12px}.chatbot-avatar,.message-avatar{display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:50%;background:#ffffff4d;color:white}.chatbot-avatar{width:40px;height:40px}.chatbot-header-text h3{font-size:16px;margin:0}.chatbot-header-text p{font-size:12px;margin:3px 0 0;color:white}
+    .chatbot-messages{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:#f8fafc}.chat-message{display:flex;gap:8px}.chat-message.user{align-self:flex-end;flex-direction:row-reverse}.message-avatar{width:32px;height:32px;background:linear-gradient(135deg,#6db7dd,#c35a8b)}.message-bubble{max-width:240px;padding:12px 16px;border-radius:16px;background:white;font-size:14px;line-height:1.5;white-space:pre-line}.chat-message.bot .message-bubble{border-bottom-left-radius:4px}.chat-message.user .message-bubble{background:linear-gradient(135deg,#6db7dd,#c35a8b);color:white;border-bottom-right-radius:4px}
+    .chatbot-input-area{padding:16px;display:flex;gap:8px;border-top:1px solid #e2e8f0}.chatbot-input{flex:1;min-width:0;padding:12px 16px;border:2px solid #e2e8f0;border-radius:24px;font-size:14px}.chatbot-send{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:linear-gradient(135deg,#6db7dd,#c35a8b);color:white}
+    .typing-dot{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:#94a3b8;animation:bounce 1s infinite}.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+    @media(max-width:1100px){.card{width:18%;min-width:150px}.card-title{font-size:20px}}
+    @media(max-width:768px){header{padding:16px 24px}.nav-menu,header>.cta-buttons{display:none}.hamburger-menu{display:flex}.hero-section{padding:120px 24px 20px}.hero-subtitle{font-size:18px}.carousel-container{padding:20px 0 40px}.carousel-scene{height:auto;flex-direction:column;gap:20px}.card{width:min(260px,calc(100vw - 56px));height:480px;transform:scale(1);border-radius:32px}.card.active{transform:scale(1.08)}.card.inactive{transform:scale(.94);opacity:.68}.card-inner{border-radius:32px}.chatbot-window{width:calc(100vw - 32px);right:-8px;height:min(500px,75dvh)}.chatbot-toggle{width:56px;height:56px}.performance-modal-header{padding:20px 24px;flex-direction:column;gap:16px}.performance-modal-header h2{font-size:22px}.performance-modal-body{padding:20px}}
+    @media(prefers-reduced-motion:reduce){.glow{animation:none}*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.hero-title .word,.hero-subtitle,.scroll-indicator{opacity:1;transform:none}}
+    .details-dialog{max-width:1120px}
+    .details-dialog .performance-modal-header{flex-direction:row}
+    #detailsIcon{font-size:24px}
+    .demo-label{padding:10px 12px;border-radius:10px;background:#eff6ff;color:#1e3a8a!important}
+    .detail-filters,.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:16px 0}
+    .detail-filters label{display:grid;gap:6px;color:#1e3a8a;font-size:14px;font-weight:700;min-width:0}
+    .detail-filters select,.detail-filters input{min-width:0;width:100%;min-height:44px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#1e293b;font:inherit}
+    .detail-filters :focus-visible,.detail-calendar button:focus-visible{outline:3px solid #1e3a8a;outline-offset:2px}
+    .detail-tile{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;min-width:0}
+    .detail-tile h3,.detail-tile h4{margin:0 0 8px}
+    .detail-tile p{margin:6px 0}
+    .detail-number{display:block;color:#1e3a8a;font-size:24px;font-weight:800}
+    .detail-scroll{overflow:auto}
+    .detail-table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+    .detail-table td,.detail-table th{padding:11px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+    .detail-table th{color:#1e3a8a;background:#eff6ff}
+    .detail-state{display:inline-flex;gap:5px;align-items:center;border-radius:24px;padding:4px 9px;background:#e0e7ff;color:#1e3a8a;font-size:12px;font-weight:700}
+    .detail-state.ok{background:#dcfce7;color:#166534}.detail-state.warn{background:#fef3c7;color:#92400e}.detail-state.risk{background:#fee2e2;color:#991b1b}
+    .detail-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0;max-width:530px}
+    .detail-calendar button{font:inherit;min-height:38px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1e3a8a}
+    .detail-calendar button[aria-pressed=true]{background:#1e3a8a;color:#fff}
+    .detail-calendar button.has-gap:not([aria-pressed=true]){background:#fef3c7;color:#92400e}
+    .detail-calendar span{text-align:center;font-size:12px;color:#475569}
+    .detail-meter{height:8px;border-radius:8px;background:#e2e8f0;overflow:hidden;margin:6px 0}
+    .detail-meter span{display:block;height:100%;background:#6db7dd}
+    .detail-meter.previous span{background:#c35a8b}
+    .detail-rings{display:flex;gap:12px;margin:12px 0}
+    .detail-ring{width:44px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--series) var(--value),#e2e8f0 0);position:relative}
+    .detail-ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#f8fafc}
+    .detail-trend{display:block;width:100%;height:64px;margin:8px 0}
+    .detail-trend-labels{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#475569}
+    .detail-flow{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+    .detail-flow li{padding:3px 7px;border-radius:6px;background:#eff6ff;font-size:12px}
+    .detail-flow [aria-current=step]{background:#1e3a8a;color:#fff}
+    .login-fields{grid-template-columns:1fr}
+  </style>
+  
+  
+  
+ </head>
+ <body>
+  <div class="glow-container" aria-hidden="true">
+   <div class="glow glow-1"></div>
+   <div class="glow glow-2"></div>
+   <div class="glow glow-3"></div>
+   <div class="glow glow-4"></div>
+   <div class="glow glow-5"></div>
+  </div>
+  <div class="main-container">
+   <header class="site-header">
+    <div class="logo-section">
+     <i class="fa-solid fa-gauge logo-icon" aria-hidden="true"></i>
+     <div class="logo-main" id="main-title">AUXDASH</div>
+    </div>
+    <nav class="nav-menu" aria-label="Navigazione principale">
+     <a href="#dashboardInfoModal" class="nav-btn" data-action="dashboard">Dashboard</a> <a href="#carousel" class="nav-btn" data-action="data">Dati</a> <a href="https://www.aslroma1.it/#" target="_blank" rel="noopener noreferrer" class="nav-btn">ASL</a> <a href="https://www.pfespa.com" target="_blank" rel="noopener noreferrer" class="nav-btn">PFE</a> <a href="#contatti" class="nav-btn">Contatti</a>
+    </nav>
+    <div class="cta-buttons">
+     <button type="button" class="btn-login" data-action="access">Accedi</button><button type="button" class="btn-register" data-action="register">Registrati</button>
+    </div>
+    <button type="button" class="hamburger-menu" id="hamburgerMenu" aria-label="Apri menu" aria-expanded="false" aria-controls="mobileNav"><span class="hamburger-line"></span><span class="hamburger-line"></span><span class="hamburger-line"></span></button>
+   </header>
+   <div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+   <nav class="mobile-nav" id="mobileNav" aria-label="Navigazione mobile" inert>
+    <a href="#dashboardInfoModal" class="nav-btn" data-action="dashboard">Dashboard</a> <a href="#carousel" class="nav-btn" data-action="data">Dati</a> <a href="https://www.hsangiovanni.roma.it" target="_blank" rel="noopener noreferrer" class="nav-btn">A.O.</a> <a href="https://www.pfespa.com" target="_blank" rel="noopener noreferrer" class="nav-btn">PFE</a> <a href="#contatti" class="nav-btn" data-action="contacts">Contatti</a>
+    <div class="cta-buttons">
+     <button type="button" class="btn-login" data-action="access">Accedi</button><button type="button" class="btn-register" data-action="register">Registrati</button>
+    </div>
+   </nav>
+   <main id="main-content">
+    <section class="hero-section" aria-labelledby="hero-title">
+     <h1 class="hero-title" id="hero-title"><span class="word">Controlla.</span> <span class="word">Ottimizza.</span> <span class="word">Potenzia.</span></h1>
+     <p class="hero-subtitle" id="hero-subtitle">Supervisione Smart per un'Operatività Impeccabile.</p>
+     <div class="scroll-indicator" aria-hidden="true">
+      <i class="fa-solid fa-chevron-down scroll-arrow"></i>
+     </div>
+    </section>
+    <section class="site-picker" aria-label="Sedi e servizi">
+     <div>
+      <label for="siteSelect">Sede del servizio</label>
+      <select id="siteSelect">
+       <option value="regina-coeli">Casa Circondariale Regina Coeli</option>
+       <option value="casal-del-marmo">IPM Casal del Marmo</option>
+       <option value="tribunale">Tribunale di Sorveglianza</option>
+       <option value="comunita-filtro">Comunità Filtro DSM, via Labicana 49/A</option>
+      </select>
+     </div>
+     <div class="site-service" aria-live="polite" aria-atomic="true">
+      <p class="site-service-label">Servizi della sede</p>
+      <p id="siteService">Assistenza infermieristica e OSS nelle degenze, sezioni detentive, ambulatori e servizi dedicati, compresa l’accoglienza dei nuovi giunti.</p>
+     </div>
+    </section>
+    <section class="carousel-container" aria-label="Sezioni della dashboard">
+     <div class="carousel-scene" id="carousel">
+      <article class="card" data-index="0" tabindex="0">
+       <div class="card-inner">
+        <div class="card-content">
+         <h2 class="card-title">Panoramica Generale</h2>
+         <i class="fa-regular fa-building card-icon" aria-hidden="true"></i><button type="button" class="glass-button">Dettagli</button>
+        </div>
+       </div>
+      </article>
+      <article class="card" data-index="1" tabindex="0">
+       <div class="card-inner">
+        <div class="card-content">
+         <h2 class="card-title">Monitoraggio Operativo</h2>
+         <i class="fa-regular fa-circle-play card-icon" aria-hidden="true"></i><button type="button" class="glass-button">Dettagli</button>
+        </div>
+       </div>
+      </article>
+      <article class="card" data-index="2" tabindex="0">
+       <div class="card-inner">
+        <div class="card-content">
+         <h2 class="card-title">Analisi Performance</h2>
+         <i class="fa-regular fa-chart-bar card-icon" aria-hidden="true"></i><button type="button" class="glass-button" id="performanceDetails">Dettagli</button>
+        </div>
+       </div>
+      </article>
+      <article class="card" data-index="3" tabindex="0">
+       <div class="card-inner">
+        <div class="card-content">
+         <h2 class="card-title">Gestione Segnalazioni</h2>
+         <i class="fa-regular fa-message card-icon" aria-hidden="true"></i><button type="button" class="glass-button">Dettagli</button>
+        </div>
+       </div>
+      </article>
+      <article class="card" data-index="4" tabindex="0">
+       <div class="card-inner">
+        <div class="card-content">
+         <h2 class="card-title">Report e Documenti</h2>
+         <i class="fa-regular fa-file-lines card-icon" aria-hidden="true"></i><button type="button" class="glass-button">Dettagli</button>
+        </div>
+       </div>
+      </article>
+     </div>
+    </section>
+   </main>
+   <footer class="site-footer" id="contatti">
+    <p class="footer-text" id="footer-text">Auxtrack - Dashboard realizzata da PFE per il servizio di ausiliariato presso ASL Roma 1</p>
+   </footer>
+  </div>
+  <div class="modal-overlay" id="dashboardInfoModal" role="dialog" aria-modal="true" aria-labelledby="dashboardInfoTitle" inert>
+   <div class="modal-content dashboard-info-content">
+    <div class="dashboard-info-logo">
+     <i class="fa-solid fa-gauge logo-icon" aria-hidden="true"></i>
+     <div class="logo-text" id="dashboardInfoTitle">AUXDASH</div>
+    </div>
+    <p class="dashboard-info-description">AUXDASH è la dashboard che acquisisce i dati resi disponibili dal sistema informatico <strong>GSP4PFE</strong>, per semplificarne il monitoraggio e la gestione da parte dell'<strong>ASL Roma 1</strong>.
+     <br>
+     <br>
+     La Dashboard organizza le informazioni attraverso <strong>card tematiche intuitive</strong>, progettate per esporre i dati del servizio in modo ordinato e immediatamente comprensibile. Ogni card è stata sviluppata con particolare attenzione alla funzionalità e alla fruibilità, garantendo una user experience fluida e soddisfacente.
+     <br>
+     <br>
+     Dalla <strong>Panoramica Generale</strong> al <strong>Monitoraggio Operativo</strong>, dall'<strong>Analisi Performance</strong> alla <strong>Gestione Segnalazioni</strong>, fino ai <strong>Report e Documenti</strong>: ogni sezione è accessibile con un semplice click, offrendo il controllo completo delle operazioni in modo smart ed efficiente.</p>
+    <p class="dashboard-info-tagline"><em>Tutto quello che serve per un'operatività impeccabile, in un'unica piattaforma.</em></p>
+    <div class="modal-buttons">
+     <button type="button" class="modal-btn primary" data-close="dashboardInfoModal">Ho capito</button>
+    </div>
+   </div>
+  </div>
+  <div class="modal-overlay" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="detailsTitle" inert>
+   <div class="modal-content performance-modal-content details-dialog">
+    <div class="performance-modal-header">
+     <div class="performance-header-content">
+      <i id="detailsIcon" class="fa-solid fa-chart-bar" aria-hidden="true"></i>
+      <h2 id="detailsTitle"></h2>
+     </div>
+     <button type="button" class="performance-close" aria-label="Chiudi dettagli" data-close="detailsModal">×</button>
+    </div>
+    <div class="performance-modal-body">
+     <p class="demo-label"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Dati operativi esemplificativi. Informazioni sugli assistiti solo in forma aggregata.</p>
+     <div class="detail-filters">
+      <label>Sede<select id="detailSite"></select></label>
+      <label>Periodo<select id="detailPeriod"></select></label>
+      <label>Figura professionale<select id="detailRole"></select></label>
+     </div>
+     <div id="detailExtras"></div>
+     <div id="detailContent" role="region" aria-label="Dati della sezione"></div>
+    </div>
+   </div>
+  </div>
+  <div class="modal-overlay" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" inert>
+   <div class="modal-content">
+    <h2 id="loginTitle">Accedi</h2>
+    <p>Accesso dimostrativo. Usa il nome utente <strong>demo</strong> e la password <strong>auxdash-demo</strong>.</p>
+    <form id="loginForm">
+     <div class="detail-filters login-fields">
+      <label>Nome utente<input id="loginUser" required autocomplete="off"></label>
+      <label>Password<input id="loginPass" type="password" required autocomplete="off"></label>
+     </div>
+     <p id="loginStatus" role="status"></p>
+     <div class="modal-buttons">
+      <button class="modal-btn secondary" type="button" data-close="loginModal">Chiudi</button>
+      <button class="modal-btn primary" type="submit">Accedi</button>
+     </div>
+    </form>
+   </div>
+  </div>
+  <aside class="chatbot-container" aria-label="Auxdash Assistant">
+   <div class="chatbot-window" id="chatbotWindow" role="region" aria-labelledby="chatbotTitle" tabindex="-1">
+    <div class="chatbot-header">
+     <div class="chatbot-header-content">
+      <div class="chatbot-avatar">
+       <i class="fa-solid fa-gauge" aria-hidden="true"></i>
+      </div>
+      <div class="chatbot-header-text">
+       <h3 id="chatbotTitle">Auxdash Assistant</h3>
+       <p>Online</p>
+      </div>
+     </div>
+     <button type="button" class="chatbot-close" id="chatClose" aria-label="Chiudi assistente">×</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages" aria-live="polite">
+     <div class="chat-message bot">
+      <div class="message-avatar">
+       <i class="fa-solid fa-gauge" aria-hidden="true"></i>
+      </div>
+      <div class="message-bubble">Ciao! Sono Auxdash Assistant. Come posso aiutarti oggi?</div>
+     </div>
+    </div>
+    <form class="chatbot-input-area" id="chatForm">
+     <label for="chatInput" class="sr-only">Scrivi un messaggio</label><input type="text" class="chatbot-input" id="chatInput" placeholder="Scrivi un messaggio..."><button type="submit" class="chatbot-send" aria-label="Invia messaggio"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+    </form>
+   </div>
+   <button type="button" class="chatbot-toggle" id="chatToggle" aria-label="Apri assistente" aria-expanded="false"><i class="fa-solid fa-comments" aria-hidden="true"></i></button>
+  </aside>
+  <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
+  <script>
+    const $=id=>document.getElementById(id);
+    const siteServices = {
+      'regina-coeli': ['Assistenza infermieristica e OSS nelle degenze, sezioni detentive, ambulatori e servizi dedicati, compresa l’accoglienza dei nuovi giunti.'],
+      'casal-del-marmo': ['Assistenza infermieristica ai minori e giovani adulti detenuti.'],
+      tribunale: ['Servizio OSS di accoglienza e supporto socio-assistenziale durante le udienze.'],
+      'comunita-filtro': ['Attività educative e di riabilitazione psichiatrica, con presenza contemporanea di ', 'un educatore professionale e un TERP nelle 24 ore']
+    };
+    const siteSelect = $('siteSelect');
+    function updateSiteService() {
+      const [description, emphasis] = siteServices[siteSelect.value];
+      const service = $('siteService');
+      service.textContent = description;
+      if (emphasis) {
+        const strong = document.createElement('strong');
+        strong.textContent = emphasis;
+        service.append(strong, '.');
+      }
+    }
+    siteSelect.addEventListener('change', updateSiteService);
+    window.addEventListener('pageshow', updateSiteService);
+    const cards=[...document.querySelectorAll('.card')];
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    const mobileCards=matchMedia('(max-width: 768px)');
+    const scrollBehavior=()=>reducedMotion.matches?'instant':'smooth';
+    let selectedCard=null;
+    let activeModal=null,previousFocus=null;
+    function selectCard(card){
+      selectedCard=card;
+      const dimOtherCards=Boolean(card)&&mobileCards.matches;
+      cards.forEach(c=>{c.classList.toggle('active',c===card);c.classList.toggle('inactive',dimOtherCards&&c!==card)});
+    }
+    cards.forEach(card=>{
+      card.addEventListener('click',e=>{selectCard(card);if(e.target.closest('.glass-button'))showDetails(Number(card.dataset.index))});
+      card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===card){e.preventDefault();selectCard(card)}});
+    });
+    document.body.addEventListener('click',e=>{if(selectedCard&&!e.target.closest('.card'))selectCard(null)});
+    mobileCards.addEventListener('change',()=>{if(selectedCard)selectCard(selectedCard)});
+    function openModal(id){
+      if(activeModal)closeModal(activeModal,false);
+      else previousFocus=document.activeElement;
+      const dialog=$(id);
+      activeModal=id;
+      dialog.tabIndex=-1;
+      dialog.inert=false;
+      dialog.classList.add('open');
+      dialog.focus({preventScroll:true});
+    }
+    function closeModal(id,restoreFocus=true){
+      $(id).classList.remove('open');
+      $(id).inert=true;
+      if(activeModal===id)activeModal=null;
+      if(restoreFocus)previousFocus?.focus({preventScroll:true});
+    }
+    document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+    document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(activeModal)closeModal(activeModal);else closeMobileMenu()}});
+    function closeMobileMenu(){$('hamburgerMenu').classList.remove('open');$('hamburgerMenu').setAttribute('aria-expanded','false');$('mobileMenuOverlay').classList.remove('open');$('mobileNav').classList.remove('open');$('mobileNav').inert=true;document.body.style.overflow=''}
+    $('hamburgerMenu').addEventListener('click',()=>{const open=!$('mobileNav').classList.contains('open');$('hamburgerMenu').classList.toggle('open',open);$('hamburgerMenu').setAttribute('aria-expanded',String(open));$('mobileMenuOverlay').classList.toggle('open',open);$('mobileNav').classList.toggle('open',open);$('mobileNav').inert=!open;document.body.style.overflow=open?'hidden':''});
+    $('mobileMenuOverlay').addEventListener('click',closeMobileMenu);
+    document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',e=>{
+      e.preventDefault();const action=el.dataset.action;closeMobileMenu();
+      if(action==='dashboard')openModal('dashboardInfoModal');
+      if(action==='data')$('carousel').scrollIntoView({behavior:scrollBehavior(),block:'center'});
+      if(action==='contacts')$('contatti').scrollIntoView({behavior:scrollBehavior()});
+      if(action==='access'){loginForm.reset();$('loginStatus').textContent='';openModal('loginModal')}
+      if(action==='register')addChatMessage('bot','Per informazioni sull’accesso alla dashboard completa, rivolgiti agli operatori autorizzati del servizio di ausiliariato.');
+    }));
+    const detailSites = [
+      {id:'regina-coeli', name:'Casa Circondariale Regina Coeli', roles:['inf','oss'], activity:'Assistenza in degenze, sezioni e ambulatori'},
+      {id:'casal-del-marmo', name:'IPM Casal del Marmo', roles:['inf'], activity:'Assistenza infermieristica ai minori e giovani adulti'},
+      {id:'tribunale', name:'Tribunale di Sorveglianza', roles:['oss'], activity:'Accoglienza e supporto durante le udienze'},
+      {id:'comunita-filtro', name:'Comunità Filtro DSM', roles:['edu','terp'], activity:'Attività educative e riabilitazione psichiatrica'}
+    ];
+    const detailRoles = {inf:'Infermieristica',oss:'OSS',edu:'Educatore professionale',terp:'TERP'};
+    const detailMonths = ['Settembre 2026','Ottobre 2026','Novembre 2026'];
+    const sectionNames = ['Panoramica Generale','Monitoraggio Operativo','Analisi Performance','Gestione Segnalazioni','Report e Documenti'];
+    const sectionIcons = ['building','calendar-days','chart-column','triangle-exclamation','folder-open'];
+    const issueSteps = ['Aperta','Presa in carico','In lavorazione','Chiusa'];
+    const reportSteps = ['In preparazione','Trasmesso','Da integrare','Approvato dalla ASL'];
+    const issues = ['Assenza improvvisa','Necessità di sostituzione','Problema nelle dotazioni','Interruzione del servizio','Anomalia operativa'];
+    const figures = new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
+    const number = value => figures.format(value);
+    const sum = (rows,key) => rows.reduce((total,row) => total + row[key],0);
+    const detailSite = $('detailSite');
+    const detailPeriod = $('detailPeriod');
+    const detailRole = $('detailRole');
+    const detailExtras = $('detailExtras');
+    const detailContent = $('detailContent');
+    const calendarDays = [30,31,30];
+    let detailSection = 0;
+    let detailDay = 9;
+    let detailShift = 0;
+    let issueStatus = 'pending';
+
+    detailSite.add(new Option('Tutte le sedi','all'));
+    detailSites.forEach(site => detailSite.add(new Option(site.name,site.id)));
+    detailMonths.forEach((month,index) => detailPeriod.add(new Option(month,index)));
+    detailPeriod.value = '2';
+
+    function syncDetailRoles() {
+      const current = detailRole.value;
+      const site = detailSites.find(entry => entry.id === detailSite.value);
+      const roles = site?.roles ?? Object.keys(detailRoles);
+      detailRole.replaceChildren(new Option('Tutte le figure','all'), ...roles.map(role => new Option(detailRoles[role],role)));
+      if (roles.includes(current)) detailRole.value = current;
+    }
+
+    const rowsByMonth = detailMonths.map((_,month) =>
+      detailSites.flatMap((site,index) => site.roles.map((role,roleIndex) => {
+        const seed = month * 7 + index * 3 + roleIndex * 5;
+        const planned = [4800,1480,430,730][index] - (index === 0 && roleIndex ? 2750 : 0);
+        const delta = (seed % 7) * 9;
+        const shifts = (index===2 ? 22 : 90) + month;
+        return {site,role,seed,planned,worked:planned-delta,shifts,covered:shifts-seed%4,activities:160+seed*3,
+          completed:155+seed*3-seed%5, checks:18+seed%9, compliant:16+seed%9,
+          defects:2+seed%4, resolved:1+seed%4, replacement:24+seed%8*6, issue:seed%4, report:seed%4};
+      }))
+    );
+    function demoRows(month) {
+      const site = detailSite.value;
+      const role = detailRole.value;
+      return rowsByMonth[month].filter(row => (site === 'all' || site === row.site.id)
+        && (role === 'all' || role === row.role));
+    }
+
+    function badge(label,tone='') {
+      const icon = tone === 'ok' ? 'circle-check' : tone === 'warn' || tone === 'risk' ? 'triangle-exclamation' : 'circle-info';
+      return `<span class="detail-state ${tone}"><i class="fa-solid fa-${icon}" aria-hidden="true"></i>${label}</span>`;
+    }
+    function table(headers,rows) {
+      return `<div class="detail-scroll"><table class="detail-table"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    function tile(label,value) {
+      return `<div class="detail-tile">${label}<strong class="detail-number">${value}</strong></div>`;
+    }
+    function coverage(rows) {
+      return sum(rows,'covered') / sum(rows,'shifts') * 100;
+    }
+    function overview(rows) {
+      const groups = detailSites.map(site => [site,rows.filter(row=>row.site===site)]).filter(([,items])=>items.length);
+      return `<h3>Monte ore minimo contrattuale annuo</h3><div class="detail-grid">
+        ${tile('Totale','162.630 ore')}${tile('Infermieristica','113.700 ore')}${tile('OSS','31.410 ore')}${tile('Educatori','8.760 ore')}${tile('TERP','8.760 ore')}</div>
+        <h3>Stato del servizio per sede</h3><div class="detail-grid">${groups.map(([site,items])=>`
+        <article class="detail-tile"><h4>${site.name}</h4>${coverage(items)>=98?badge('Servizio coperto','ok'):badge('Copertura da monitorare','warn')}
+        <p><strong>Servizi attivi.</strong> ${siteServices[site.id].join('')}</p><p><strong>Figure.</strong> ${items.map(row=>detailRoles[row.role]).join(', ')}</p>
+        <p><strong>Ore erogate / programmate.</strong> ${number(sum(items,'worked'))} / ${number(sum(items,'planned'))}</p>
+        <p><strong>Copertura turni.</strong> ${number(coverage(items))}%</p><p><strong>Segnalazioni aperte.</strong> ${items.filter(row=>row.issue<3).length}</p></article>`).join('')}</div>`;
+    }
+
+    function hasGap(row,day) { return (row.seed + day + detailShift * 2) % 9 === 0; }
+    function operations(rows,month) {
+      const gaps = rows.filter(row=>hasGap(row,detailDay)).length;
+      const absent = rows.filter(row=>(row.seed+detailDay+detailShift)%6===0 || hasGap(row,detailDay)).length;
+      const staffing = detailSite.value === 'all' || detailSite.value === 'comunita-filtro'
+        ? '<p>Comunità Filtro DSM: copertura congiunta solo con educatore e TERP presenti nello stesso turno, anche quando il filtro mostra una sola figura.</p>' : '';
+      const dsmRows = rowsByMonth[month].filter(row=>row.site.id==='comunita-filtro');
+      const slots = ['Mattina','Pomeriggio','Notte'];
+      const people = rows.map(row=>{
+        const gap=hasGap(row,detailDay), away=(row.seed+detailDay+detailShift)%6===0 || gap;
+        const planned=row.site.id==='regina-coeli'?4:1;
+        return [row.site.name,detailRoles[row.role],planned,planned-Number(gap),Number(away),Number(away&&!gap),
+          gap?badge('Scopertura','risk'):badge(away?'Sostituzione attiva':'Coperto','ok'),
+          gap?'Ricerca sostituto avviata':away?'Sostituto assegnato':'Presidio confermato'];
+      });
+      return `<h3>Turno del ${detailDay} · ${slots[detailShift]}</h3>
+        <div class="detail-grid">${tile('Assenze rilevate',absent)}${tile('Sostituzioni attive',absent-gaps)}${tile('Scoperture',gaps)}</div>
+        ${staffing}${staffing ? (dsmRows.some(row=>hasGap(row,detailDay))?badge('Copertura congiunta da ripristinare','risk'):badge('Copertura congiunta confermata','ok')):''}
+        <h3>Presenze e azioni del coordinamento</h3>${table(['Sede','Figura','Previsti','Presenti','Assenze','Sostituzioni','Stato','Azione'],people)}
+        <h3>Attività del turno</h3>${table(['Sede','Attività','Programmate','Completate','Sospese','Stato'],rows.map(row=>{
+          const planned=4+row.seed%5, suspended=Number(hasGap(row,detailDay));
+          return [row.site.name,row.activity,planned,planned-1-suspended,suspended,suspended?badge('Sospesa','risk'):badge('In corso')];
+        }))}`;
+    }
+    function performance(rows,month) {
+      const previous = month > 0 ? demoRows(month-1) : null;
+      const percent = (items,a,b) => sum(items,a)/sum(items,b)*100;
+      const average = items => sum(items,'replacement')/items.length;
+      const metrics = [
+        ['Ore erogate / programmate',items=>number(sum(items,'worked'))+' / '+number(sum(items,'planned')),items=>percent(items,'worked','planned'),'%',false],
+        ['Copertura dei turni',items=>number(coverage(items))+'%',coverage,'%',false],
+        ['Tempo medio di sostituzione',items=>number(average(items))+' min',average,' min',true],
+        ['Attività completate',items=>sum(items,'completed')+' / '+sum(items,'activities'),items=>percent(items,'completed','activities'),'%',false],
+        ['Controlli con esito conforme',items=>sum(items,'compliant')+' / '+sum(items,'checks'),items=>percent(items,'compliant','checks'),'%',false],
+        ['Non conformità chiuse',items=>sum(items,'resolved')+' / '+sum(items,'defects'),items=>percent(items,'resolved','defects'),'%',false]
+      ];
+      return `<h3>Confronto mensile</h3><p>Celeste: mese selezionato. Rosa: mese precedente. Gli scostamenti percentuali sono in punti percentuali.</p>
+        <div class="detail-grid">${metrics.map(([label,display,value,unit,lower])=>{
+          const current=value(rows), prior=previous?value(previous):null, difference=prior===null?null:current-prior;
+          const max=lower?Math.max(60,current,prior??0):100;
+          const needsAction=difference!==null && (lower?difference>0:difference<0);
+          const delta=difference===null?'Storico precedente assente':(difference>0?'+':'')+number(difference)+(unit==='%'?' pp':unit);
+          let chart;
+          if (lower && previous) {
+            const values = detailMonths.slice(0,month+1).map((_,index)=>value(demoRows(index)));
+            const ceiling = Math.max(60,...values);
+            const points = values.map((v,index)=>[8+index*144/(values.length-1),54-v/ceiling*44]);
+            chart = `<svg class="detail-trend" viewBox="0 0 160 60" aria-hidden="true">
+              <polyline points="${points.map(point=>point.join(',')).join(' ')}" fill="none" stroke="#6db7dd" stroke-width="3"/>
+              ${points.map(([x,y],index)=>`<circle cx="${x}" cy="${y}" r="4" fill="${index===month?'#6db7dd':'#c35a8b'}"/>`).join('')}
+            </svg><div class="detail-trend-labels">${values.map((v,index)=>`<span>${detailMonths[index].slice(0,3)} ${number(v)} min</span>`).join('')}</div>`;
+          } else if (['Copertura dei turni','Controlli con esito conforme','Non conformità chiuse'].includes(label)) {
+            chart = `<div class="detail-rings" aria-hidden="true"><span class="detail-ring" style="--series:#6db7dd;--value:${current}%"></span>${previous?`<span class="detail-ring" style="--series:#c35a8b;--value:${prior}%"></span>`:''}</div>`;
+          } else {
+            chart = `<div class="detail-meter" aria-hidden="true"><span style="width:${current/max*100}%"></span></div>
+              ${previous?`<div class="detail-meter previous" aria-hidden="true"><span style="width:${prior/max*100}%"></span></div>`:''}`;
+          }
+          return `<article class="detail-tile"><h4>${label}</h4><strong class="detail-number">${display(rows)}</strong>
+            ${chart}
+            ${previous?`<p>Mese precedente: ${display(previous)}</p>`:''}
+            ${badge(delta,needsAction?'warn':'')}${needsAction?'<p>Scostamento da verificare</p>':''}</article>`;
+        }).join('')}</div><h3>Dettaglio per sede e figura</h3>
+        ${table(['Sede','Figura','Ore erogate / previste','Copertura','Sostituzione','Attività completate','Controlli conformi','NC chiuse'],rows.map(row=>[
+          row.site.name,detailRoles[row.role],number(row.worked)+' / '+number(row.planned),number(coverage([row]))+'%',row.replacement+' min',
+          row.completed+' / '+row.activities,row.compliant+' / '+row.checks,row.resolved+' / '+row.defects]))}`;
+    }
+    function issueRegister(rows,month) {
+      const shown = rows.filter(row=>issueStatus==='all' || (issueStatus==='pending'?row.issue<3:row.issue===Number(issueStatus)));
+      return `<h3>Registro segnalazioni</h3><p>${rows.filter(row=>row.issue<3).length} pendenti nel perimetro selezionato</p>
+        <div class="detail-grid">${shown.map(row=>{
+          const category = issues[row.seed%issues.length];
+          const priority = ['Alta','Media','Bassa'][row.seed%3];
+          const action = ['Registrazione e verifica iniziale','Verifica avviata dal coordinamento','Intervento operativo in corso','Intervento concluso e verificato'][row.issue];
+          return `<article class="detail-tile"><h4>${category}</h4>${badge(priority,priority==='Alta'?'risk':'')}${badge(issueSteps[row.issue],row.issue===3?'ok':'warn')}
+            <p>${row.site.name} · ${detailRoles[row.role]}</p><p><strong>Aperta il</strong> ${3+row.seed%19} ${detailMonths[month].toLowerCase()}</p>
+            <p><strong>Responsabile:</strong> Coordinamento di sede</p><p><strong>Azione:</strong> ${action}</p><p><strong>Esito:</strong> ${row.issue===3?'Verifica positiva':'In attesa di chiusura'}</p>
+            <ol class="detail-flow" aria-label="Percorso segnalazione">${issueSteps.map((step,index)=>`<li ${index===row.issue?'aria-current="step"':''}>${step}</li>`).join('')}</ol></article>`;
+        }).join('') || '<p>Nessuna segnalazione con questo filtro.</p>'}</div>`;
+    }
+    function documents(rows,month) {
+      const types = ['Turnazioni','Verbali','Report dei controlli','Documenti di formazione','Procedure operative'];
+      return `<h3>Rendiconti mensili</h3><p>Il rendiconto approvato dalla ASL è idoneo al passaggio alla fatturazione.</p>
+        ${table(['Sede e qualifica','Periodo','Versione','Ore erogate','Attività ed evidenze','Stato','Fatturazione'],rows.map(row=>[
+          row.site.name+' · '+detailRoles[row.role],detailMonths[month],row.report===2?'v2':'v1',number(row.worked),
+          `<details><summary>${row.completed} attività completate</summary><p>${row.site.activity}. Evidenze dimostrative: registro turni aggregato e ${row.checks} controlli registrati, di cui ${row.compliant} conformi.</p></details>`,
+          badge(reportSteps[row.report],row.report===3?'ok':row.report===2?'warn':''),row.report===3?'Pronto per fatturazione':'In attesa di approvazione']))}
+        <h3>Documenti a supporto</h3><div class="detail-grid">${types.map(type=>`<details class="detail-tile"><summary>${type}</summary><ul>${rows.map(row=>`<li>${row.site.name} · ${detailRoles[row.role]} · ${detailMonths[month]} · scheda dimostrativa</li>`).join('')}</ul></details>`).join('')}</div>`;
+    }
+    function calendar(rows,month) {
+      const header = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(day=>`<span>${day}</span>`).join('');
+      const offset = (new Date(2026,month+8,1).getDay()+6)%7;
+      const days = Array.from({length:calendarDays[month]},(_,index)=>{
+        const day=index+1, gap=rows.some(row=>hasGap(row,day));
+        return `<button type="button" class="${gap?'has-gap':''}" data-detail-day="${day}" aria-pressed="${day===detailDay}" aria-label="${day} ${detailMonths[month]}${gap?', scopertura dimostrativa':''}">${day}</button>`;
+      }).join('');
+      return `<div class="detail-filters"><label>Turno<select id="detailShift">${['Mattina','Pomeriggio','Notte'].map((name,index)=>`<option value="${index}" ${index===detailShift?'selected':''}>${name}</option>`).join('')}</select></label></div>
+        <h3>Calendario dei turni</h3><p>I giorni in ambra indicano almeno una scopertura nel turno selezionato.</p>
+        <div class="detail-calendar">${header}${'<span aria-hidden="true"></span>'.repeat(offset)}${days}</div>`;
+    }
+    const detailRenderers = [overview,operations,performance,issueRegister,documents];
+    function renderDetailContent(rows,month) {
+      detailContent.innerHTML = detailRenderers[detailSection](rows,month);
+    }
+    function renderDetails(focusSelector) {
+      const month = Number(detailPeriod.value);
+      detailDay = Math.min(detailDay,calendarDays[month]);
+      const rows = demoRows(month);
+      detailExtras.innerHTML = detailSection===1 ? calendar(rows,month) : detailSection===3 ?
+        `<div class="detail-filters"><label>Stato<select id="issueStatus"><option value="pending">Pendenti</option><option value="all">Tutti gli stati</option>${issueSteps.map((step,index)=>`<option value="${index}">${step}</option>`).join('')}</select></label></div>` : '';
+      if ($('issueStatus')) $('issueStatus').value = issueStatus;
+      renderDetailContent(rows,month);
+      if (focusSelector) detailExtras.querySelector(focusSelector)?.focus({preventScroll:true});
+    }
+    function showDetails(section) {
+      detailSection=section;
+      detailSite.value=siteSelect.value;
+      syncDetailRoles();
+      $('detailsTitle').textContent=sectionNames[section];
+      $('detailsIcon').className='fa-solid fa-'+sectionIcons[section];
+      renderDetails();
+      openModal('detailsModal');
+      $('detailsModal').querySelector('.performance-modal-body').scrollTop=0;
+    }
+    detailSite.addEventListener('change',()=>{syncDetailRoles();renderDetails()});
+    detailPeriod.addEventListener('change',()=>renderDetails());
+    detailRole.addEventListener('change',()=>renderDetails());
+    detailExtras.addEventListener('change',event=>{
+      if(event.target.id==='detailShift'){
+        detailShift=Number(event.target.value);
+        renderDetails('#detailShift');
+      }
+      if(event.target.id==='issueStatus'){
+        issueStatus=event.target.value;
+        const month=Number(detailPeriod.value);
+        renderDetailContent(demoRows(month),month);
+      }
+    });
+    detailExtras.addEventListener('click',event=>{
+      const button=event.target.closest('[data-detail-day]');
+      if(!button || Number(button.dataset.detailDay)===detailDay)return;
+      detailExtras.querySelector('[data-detail-day][aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+      detailDay=Number(button.dataset.detailDay);
+      button.setAttribute('aria-pressed','true');
+      const month=Number(detailPeriod.value);
+      renderDetailContent(demoRows(month),month);
+    });
+
+    const loginForm = $('loginForm');
+    loginForm.addEventListener('submit',event=>{
+      event.preventDefault();
+      const demoMatch=$('loginUser').value.trim().toLowerCase()==='demo' && $('loginPass').value==='auxdash-demo';
+      $('loginPass').value='';
+      $('loginStatus').textContent=demoMatch?'Accesso dimostrativo riuscito.':'Credenziali demo non corrispondenti. Usa demo / auxdash-demo.';
+      if(demoMatch)loginForm.reset();
+    });
+    function addChatMessage(sender,text){const row=document.createElement('div');row.className='chat-message '+sender;const avatar=document.createElement('div');avatar.className='message-avatar';if(sender==='bot'){const icon=document.createElement('i');icon.className='fa-solid fa-gauge';avatar.appendChild(icon)}else avatar.textContent='👤';const bubble=document.createElement('div');bubble.className='message-bubble';bubble.textContent=text;row.append(avatar,bubble);$('chatMessages').appendChild(row);$('chatMessages').scrollTop=$('chatMessages').scrollHeight}
+    function botResponse(message){const m=message.toLowerCase();
+      if(/ciao|salve|buongiorno|buonasera/.test(m))return "Ciao! Sono l'assistente virtuale di AUXDASH. Posso rispondere a domande sulla dashboard, le funzionalità disponibili e il servizio di ausiliariato. Come posso aiutarti?";
+      if(/cos'è|cosa è|auxdash/.test(m))return "AUXDASH è la dashboard che acquisisce i dati resi disponibili dal sistema informatico GSP4PFE, per semplificarne il monitoraggio e la gestione da parte dell'ASL Roma 1. Organizza le informazioni attraverso card tematiche intuitive.";
+      if(/card|sezioni|funziona|cosa fa/.test(m))return "Le 5 card disponibili sono:\n1. Panoramica Generale\n2. Monitoraggio Operativo\n3. Analisi Performance\n4. Gestione Segnalazioni\n5. Report e Documenti";
+      if(/performance|analisi|grafici/.test(m))return 'Apri Analisi Performance per confrontare ore, copertura, sostituzioni, attività, controlli e non conformità. I dati della preview sono esemplificativi.';
+      if(/segnalazioni|comunicazioni/.test(m))return 'La Gestione Segnalazioni centralizza le comunicazioni relative al servizio: richieste, problematiche, feedback e notifiche.';
+      if(/report|documenti|scarica|download/.test(m))return 'Apri Report e Documenti per consultare i rendiconti dimostrativi e le evidenze aggregate.';
+      if(/grazie/.test(m))return 'Prego! Sono sempre qui per aiutarti con AUXDASH. 😊';
+      if(/aiuto|help|supporto/.test(m))return 'Posso aiutarti con le sezioni, i turni, le segnalazioni e i rendiconti. Cosa vuoi approfondire?';
+      return 'Posso orientarti tra panoramica, monitoraggio dei turni, performance, segnalazioni e documenti.';
+    }
+    function toggleChat(){
+      const panel=$('chatbotWindow');
+      const toggle=$('chatToggle');
+      const open=panel.classList.toggle('open');
+      toggle.setAttribute('aria-expanded',String(open));
+      (open?panel:toggle).focus({preventScroll:true});
+    }
+    $('chatToggle').addEventListener('click',toggleChat);$('chatClose').addEventListener('click',toggleChat);
+    $('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message)return;addChatMessage('user',message);input.value='';const typing=document.createElement('div');typing.className='chat-message bot';typing.innerHTML='<div class="message-avatar"><i class="fa-solid fa-gauge"></i></div><div class="message-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';$('chatMessages').appendChild(typing);setTimeout(()=>{typing.remove();addChatMessage('bot',botResponse(message))},1100)});
+  </script>
+ </body>
+</html>
