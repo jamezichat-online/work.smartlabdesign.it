@@ -129,6 +129,16 @@
     .site-chart .pending{background:#c35a8b}
     .detail-trend{display:block;width:100%;height:64px;margin:8px 0}
     .detail-trend-labels{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#475569}
+    .performance-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+    .performance-visual{margin:12px 0;padding:12px;background:#fff;border:1px solid #e2e8f0;border-radius:12px}
+    .performance-visual .detail-meter{height:16px;margin:6px 0 10px}
+    .performance-visual .detail-rings{justify-content:space-around;flex-wrap:wrap;margin:0}
+    .performance-visual .detail-ring{width:82px;display:grid;place-items:center}
+    .performance-visual .detail-ring::after{inset:10px;background:#fff}
+    .performance-visual .detail-ring strong{position:relative;z-index:1;font-size:15px;color:#1e293b}
+    .performance-ring-series{display:grid;justify-items:center;gap:5px;font-size:12px;color:#475569}
+    .performance-visual .detail-trend{height:104px}
+    .performance-visual .detail-trend-labels{justify-content:space-between;font-variant-numeric:tabular-nums}
     .detail-flow{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
     .detail-flow li{padding:3px 7px;border-radius:6px;background:#eff6ff;font-size:12px}
     .detail-flow [aria-current=step]{background:#1e3a8a;color:#fff}
@@ -540,7 +550,7 @@
         ['Non conformità chiuse',items=>sum(items,'resolved')+' / '+sum(items,'defects'),items=>percent(items,'resolved','defects'),'%',false]
       ];
       return `<h3>Confronto mensile</h3><p>Celeste: mese selezionato. Rosa: mese precedente. Gli scostamenti percentuali sono in punti percentuali.</p>
-        <div class="detail-grid">${metrics.map(([label,display,value,unit,lower])=>{
+        <div class="detail-grid performance-grid">${metrics.map(([label,display,value,unit,lower])=>{
           const current=value(rows), prior=previous?value(previous):null, difference=prior===null?null:current-prior;
           const max=lower?Math.max(60,current,prior??0):100;
           const needsAction=difference!==null && (lower?difference>0:difference<0);
@@ -551,17 +561,20 @@
             const ceiling = Math.max(60,...values);
             const points = values.map((v,index)=>[8+index*144/(values.length-1),54-v/ceiling*44]);
             chart = `<svg class="detail-trend" viewBox="0 0 160 60" aria-hidden="true">
-              <polyline points="${points.map(point=>point.join(',')).join(' ')}" fill="none" stroke="#6db7dd" stroke-width="3"/>
-              ${points.map(([x,y],index)=>`<circle cx="${x}" cy="${y}" r="4" fill="${index===month?'#6db7dd':'#c35a8b'}"/>`).join('')}
+              <path d="M8 12H152 M8 33H152 M8 54H152" fill="none" stroke="#e2e8f0"/>
+              <polyline points="${points.map(point=>point.join(',')).join(' ')}" fill="none" stroke="#6db7dd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              ${points.map(([x,y],index)=>`<circle cx="${x}" cy="${y}" r="5" stroke="#fff" stroke-width="1.5" fill="${index===month?'#6db7dd':'#c35a8b'}"/>`).join('')}
             </svg><div class="detail-trend-labels">${values.map((v,index)=>`<span>${detailMonths[index].slice(0,3)} ${number(v)} min</span>`).join('')}</div>`;
           } else if (['Copertura dei turni','Controlli con esito conforme','Non conformità chiuse'].includes(label)) {
-            chart = `<div class="detail-rings" aria-hidden="true"><span class="detail-ring" style="--series:#6db7dd;--value:${current}%"></span>${previous?`<span class="detail-ring" style="--series:#c35a8b;--value:${prior}%"></span>`:''}</div>`;
+            const ring = (v,color,caption) => `<div class="performance-ring-series"><span class="detail-ring" style="--series:${color};--value:${v}%"><strong>${number(v)}%</strong></span><span>${caption}</span></div>`;
+            chart = `<div class="detail-rings">${ring(current,'#6db7dd',detailMonths[month].split(' ')[0])}${previous?ring(prior,'#c35a8b',detailMonths[month-1].split(' ')[0]):''}</div>`;
           } else {
-            chart = `<div class="detail-meter" aria-hidden="true"><span style="width:${current/max*100}%"></span></div>
-              ${previous?`<div class="detail-meter previous" aria-hidden="true"><span style="width:${prior/max*100}%"></span></div>`:''}`;
+            const bar = (v,caption,previousSeries) => `<div class="site-chart-row"><span>${caption}</span><strong>${number(v)}${unit}</strong></div>
+              <div class="detail-meter ${previousSeries?'previous':''}" aria-hidden="true"><span style="width:${v/max*100}%"></span></div>`;
+            chart = bar(current,detailMonths[month].split(' ')[0],false) + (previous?bar(prior,detailMonths[month-1].split(' ')[0],true):'');
           }
           return `<article class="detail-tile"><h4>${label}</h4><strong class="detail-number">${display(rows)}</strong>
-            ${chart}
+            <div class="performance-visual">${chart}</div>
             ${previous?`<p>Mese precedente: ${display(previous)}</p>`:''}
             ${badge(delta,needsAction?'warn':'')}${needsAction?'<p>Scostamento da verificare</p>':''}</article>`;
         }).join('')}</div><h3>Dettaglio per sede e figura</h3>
