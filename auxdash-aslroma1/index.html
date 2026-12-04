@@ -89,8 +89,9 @@
     @media(min-width:769px){
       .hero-section{padding-inline:12px}
       .hero-title{font-size:clamp(36px,6.65vw,64px)}
-      .carousel-scene{padding-inline:18px}
-      .carousel-scene .card{width:min(200px,calc((100vw - 106px) / 4.25));zoom:.85;transform:scale(1)}
+      .carousel-container{display:block;overflow-x:auto;overscroll-behavior-x:contain}
+      .carousel-scene{width:max(100%,1082px);max-width:none;padding-inline:24px;gap:46px}
+      .carousel-scene .card{width:200px;zoom:.85;transform:scale(1)}
       .carousel-scene .card.active{transform:scale(1.17647)}
     }
     @media(min-width:769px) and (hover:hover){
